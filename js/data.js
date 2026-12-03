@@ -9,8 +9,8 @@ const founderData = [
     highlightUnit: "",
     company: "Milladhya",
     description: "A nutrition-focused startup offering 100% millet-based, plant-powered and dairy-free nutritional drinks, promoting healthier and sustainable beverage alternatives.",
-    logo: "images/milladhya-logo.png",
-    portrait: "images/aradhaya-roy.png",
+    logo: "images/milladhya-logo.webp",
+    portrait: "images/aradhaya-roy.webp",
     logoAlt: "Milladhya Shree Pvt. Ltd. logo"
   },
 
@@ -21,17 +21,17 @@ const founderData = [
   highlightUnit: "Cr",
   company: "WythHer",
   description: "Developed smart biodegradable pH-sensing sanitary pads that enable early detection of silent infections and promote preventive women's healthcare.",
-  logo: "images/vagmed-india-logo.png",
+  logo: "images/vagmed-india-logo.webp",
   logoAlt: "Vagmed India Pvt. Ltd. logo",
 
   founders: [
     {
       name: "Gayatri Pandey",
-      portrait: "images/gayatri-pandey.png"
+      portrait: "images/gayatri-pandey.webp"
     },
     {
       name: "Vaibhav Tamrakar",
-      portrait: "images/vaibhav-tamrakar.png"
+      portrait: "images/vaibhav-tamrakar.webp"
     }
   ]
 },
@@ -44,17 +44,17 @@ const founderData = [
   highlightUnit: "",
   company: "UDRAH Industries",
   description: "Developed Airendore, an innovative indoor air enhancement system that filters pollutants and improves air quality in enclosed spaces.",
-  logo: "images/udrah-industries-logo.png",
+  logo: "images/udrah-industries-logo.webp",
   logoAlt: "UDRAH Industries Pvt. Ltd. logo",
 
   founders: [
     {
       name: "Vijay Dubukwad",
-      portrait: "images/vijay-dubukwad.png"
+      portrait: "images/vijay-dubukwad.webp"
     },
     {
       name: "Simran Mathur",
-      portrait: "images/simran-mathur.png"
+      portrait: "images/simran-mathur.webp"
     }
   ]
 },
@@ -69,8 +69,8 @@ const founderData = [
   highlightUnit: "",
   company: "Digii Hospital Solutions Pvt. Ltd.",
   description: "An AI-powered healthcare platform for digital medical records, emergency response, predictive analytics, and ABHA-linked patient identification.",
-  logo: "images/digii-hospital-logo.png",
-  portrait: "images/parth-narula.png",
+  logo: "images/digii-hospital-logo.webp",
+  portrait: "images/parth-narula.webp",
   logoAlt: "Digii Hospital Solutions Pvt. Ltd. logo"
 },
 
