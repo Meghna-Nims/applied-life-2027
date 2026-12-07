@@ -1806,6 +1806,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
+
 document.addEventListener("DOMContentLoaded", () => {
   const container = document.getElementById("founderCardsContainer");
   if (!container || typeof founderData === "undefined") return;
@@ -1854,6 +1855,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     setInterval(() => {
       if (document.hidden) return;
+
       index = (index + 1) % people.length;
       const person = people[index];
 
@@ -1874,31 +1876,66 @@ document.addEventListener("DOMContentLoaded", () => {
   const slider = document.querySelector(".founder-slider");
   const prev = document.getElementById("founderPrev");
   const next = document.getElementById("founderNext");
+
   if (!slider || !prev || !next) return;
 
   let position = 0;
   let timer;
 
-  const visible = () => innerWidth <= 575 ? 1 : innerWidth <= 991 ? 2 : 3;
+  const isMobile = () => window.innerWidth <= 575;
+  const visible = () => window.innerWidth <= 575 ? 1 : window.innerWidth <= 991 ? 2 : 3;
   const maxPosition = () => Math.max(0, container.children.length - visible());
 
   function update() {
+    if (isMobile()) {
+      container.style.transform = "none";
+      return;
+    }
+
     position = Math.min(position, maxPosition());
+
     const card = container.children[0];
     if (!card) return;
+
     const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
-    container.style.transform = `translateX(-${position * (card.getBoundingClientRect().width + gap)}px)`;
+    const cardWidth = card.getBoundingClientRect().width;
+
+    container.style.transform = `translateX(-${position * (cardWidth + gap)}px)`;
   }
 
   function move(direction) {
-    const max = maxPosition();
-    position = max ? (position + direction + max + 1) % (max + 1) : 0;
-    update();
+  if (isMobile()) {
+    const card = container.children[0];
+    if (!card) return;
+
+    const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
+    const cardWidth = card.getBoundingClientRect().width + gap;
+
+    const max = container.scrollWidth - container.clientWidth;
+
+    let current = container.scrollLeft + (direction * cardWidth);
+
+    if (current > max) current = 0;
+    if (current < 0) current = max;
+
+    container.scrollTo({
+      left: current,
+      behavior: "smooth"
+    });
+
+    return;
   }
+
+  const max = maxPosition();
+  position = max ? (position + direction + max + 1) % (max + 1) : 0;
+  update();
+}
 
   function start() {
     clearInterval(timer);
-    if (!document.hidden && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+
+    if (!isMobile() && !document.hidden &&
+        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       timer = setInterval(() => move(1), 4000);
     }
   }
@@ -1907,15 +1944,28 @@ document.addEventListener("DOMContentLoaded", () => {
     clearInterval(timer);
   }
 
-  next.addEventListener("click", () => { move(1); start(); });
-  prev.addEventListener("click", () => { move(-1); start(); });
+  next.addEventListener("click", () => {
+    move(1);
+    start();
+  });
+
+  prev.addEventListener("click", () => {
+    move(-1);
+    start();
+  });
+
   slider.addEventListener("mouseenter", stop);
   slider.addEventListener("mouseleave", start);
   document.addEventListener("visibilitychange", start);
-  window.addEventListener("resize", update);
+
+  window.addEventListener("resize", () => {
+    update();
+    start();
+  });
 
   update();
   start();
 });
+
 
 
