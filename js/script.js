@@ -472,6 +472,7 @@
   if(!orbit||!marquee||!modal||!playerBox)return;
 
   const topStories=[
+    {title:"USP",id:"VHCvPuGpLt8"},
     {title:"Brand Film ",id:"EjJlNHOXIXk"},
     {title:"World Health Summit Regional Meeting 2025 ",id:"BNAbDpv-BIU"},
     {title:"Petr Fiala's Visit to NIMS University ",id:"WYsxFymT-2s"},
@@ -479,7 +480,6 @@
   ];
 
   const bottomStories=[
-    {title:"USP",id:"VHCvPuGpLt8"},
     {title:"International student Testimonial ",id:"9g0P-U6aPtg"},
     {title:"Placement Day Celebration",id:"WezAB606iWI"},
     {title:"Brand Video",id:"z_bOyIGb-Sw"},
@@ -487,10 +487,41 @@
     {title:"Spardha",id:"sEY0gjGODN0"}
   ];
 
-  let current=0,timer,startX=0,animating=false;
+  const AUTOPLAY_INDEX=0; // USP video
+  let current=0,startX=0,animating=false;
+  let inView=false,userInteracted=false;
   const cards=[];
 
-  const embed=id=>`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`;
+  const embed=(id,inline,muted)=>
+    `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0`+
+    (inline?`&enablejsapi=1&playsinline=1&mute=${muted?1:0}`:"");
+
+  const isActive=()=>inView&&!document.hidden&&!modal.classList.contains("is-open");
+
+  function yt(iframe,func){
+    try{
+      iframe.contentWindow.postMessage(JSON.stringify({event:"command",func,args:[]}),"*");
+    }catch(e){}
+  }
+
+  function syncAudio(iframe){
+    if(!iframe)return;
+    const run=()=>{
+      if(!iframe.isConnected)return;
+      if(isActive()){
+        yt(iframe,"playVideo");
+        yt(iframe,userInteracted?"unMute":"mute");
+      }else{
+        yt(iframe,"pauseVideo");
+        yt(iframe,"mute");
+      }
+    };
+    run();
+    setTimeout(run,600);
+    setTimeout(run,1500);
+  }
+
+  const inlineFrame=()=>orbit.querySelector(".is-playing iframe");
 
   function setThumbnail(img,id){
     const qualities=["maxresdefault","sddefault","hqdefault"];
@@ -502,17 +533,19 @@
     img.src=`https://img.youtube.com/vi/${id}/${qualities[quality]}.jpg`;
   }
 
-  function createPlayer(story){
+  function createPlayer(story,opts={}){
     const iframe=document.createElement("iframe");
-    iframe.src=embed(story.id);
+    iframe.src=embed(story.id,opts.inline,opts.muted);
     iframe.title=story.title;
     iframe.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";
     iframe.allowFullscreen=true;
+    if(opts.inline)iframe.addEventListener("load",()=>syncAudio(iframe));
     return iframe;
   }
 
   function openPopup(story){
-    clearInterval(timer);
+    const f=inlineFrame();
+    if(f){yt(f,"pauseVideo");yt(f,"mute");}
     playerBox.replaceChildren(createPlayer(story));
     modal.classList.add("is-open");
     modal.setAttribute("aria-hidden","false");
@@ -525,7 +558,7 @@
     modal.setAttribute("aria-hidden","true");
     document.body.classList.remove("story-modal-open");
     playerBox.replaceChildren();
-    startSlider();
+    syncAudio(inlineFrame());
   }
 
   function updateCard(card,index,offset,animate=true){
@@ -544,11 +577,28 @@
     }
   }
 
+  function restoreCard(card){
+    if(!card.classList.contains("is-playing")&&card.querySelector("img"))return;
+    card.classList.remove("is-playing");
+    const img=document.createElement("img");
+    const play=document.createElement("button");
+    play.type="button";
+    play.className="story-play-icon";
+    play.setAttribute("aria-label","Play video");
+    card.replaceChildren(img,play);
+    delete card.dataset.id; // taaki updateCard thumbnail dobara set kare
+  }
+
   function playInline(card){
     const story=topStories[Number(card.dataset.story)];
-    clearInterval(timer);
     card.classList.add("is-playing");
-    card.replaceChildren(createPlayer(story));
+    card.replaceChildren(createPlayer(story,{inline:true,muted:!userInteracted}));
+  }
+
+  function maybeAutoplay(){
+    if(!isActive()||orbit.querySelector(".is-playing"))return;
+    const center=cards.find(c=>c.dataset.position==="center");
+    if(center&&Number(center.dataset.story)===AUTOPLAY_INDEX)playInline(center);
   }
 
   function makeCard(){
@@ -579,78 +629,58 @@
   }
 
   function resetCards(){
-    cards.forEach(card=>{
-      card.classList.remove("is-playing");
-      if(!card.querySelector("img")){
-        const img=document.createElement("img");
-        const play=document.createElement("button");
-        play.type="button";
-        play.className="story-play-icon";
-        play.setAttribute("aria-label","Play video");
-        card.append(img,play);
-      }
-    });
+    cards.forEach(restoreCard);
     cards.forEach((card,i)=>updateCard(card,current+i-1,(i-1)*110,false));
-    startSlider();
+    maybeAutoplay();
   }
 
+  // Sirf manual (Next button) se chalega
   function nextSlide(){
-  if(animating||document.hidden||orbit.querySelector(".is-playing")||modal.classList.contains("is-open"))return;
+    if(animating||modal.classList.contains("is-open"))return;
+    cards.forEach(restoreCard);
+    animating=true;
 
-  animating=true;
-
-  cards.forEach(card=>{
-    card.style.transition="transform .9s cubic-bezier(.22,.61,.36,1)";
-  });
-
-  requestAnimationFrame(()=>{
-    cards.forEach((card,i)=>{
-      card.style.setProperty("--offset",`${[-220,-110,0][i]}%`);
+    cards.forEach(card=>{
+      card.style.transition="transform .9s cubic-bezier(.22,.61,.36,1)";
     });
-  });
-
-  setTimeout(()=>{
-    current=(current+1)%topStories.length;
-
-    const first=cards.shift();
-    cards.push(first);
-
-    updateCard(cards[0],current-1,-110,false);
-    updateCard(cards[1],current,0,false);
-    updateCard(cards[2],current+1,110,false);
-
-    cards.forEach(card=>card.style.transition="none");
 
     requestAnimationFrame(()=>{
-      requestAnimationFrame(()=>{
-        cards.forEach(card=>{
-          card.style.transition="transform .9s cubic-bezier(.22,.61,.36,1)";
-        });
-        animating=false;
+      cards.forEach((card,i)=>{
+        card.style.setProperty("--offset",`${[-220,-110,0][i]}%`);
       });
     });
-  },950);
-}
 
-  function startSlider(){
-    clearInterval(timer);
-    if(!document.hidden&&!orbit.querySelector(".is-playing")&&!modal.classList.contains("is-open")&&!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-      timer=setInterval(nextSlide,4000);
-    }
+    setTimeout(()=>{
+      current=(current+1)%topStories.length;
+
+      const first=cards.shift();
+      cards.push(first);
+
+      updateCard(cards[0],current-1,-110,false);
+      updateCard(cards[1],current,0,false);
+      updateCard(cards[2],current+1,110,false);
+
+      cards.forEach(card=>card.style.transition="none");
+
+      requestAnimationFrame(()=>{
+        requestAnimationFrame(()=>{
+          cards.forEach(card=>{
+            card.style.transition="transform .9s cubic-bezier(.22,.61,.36,1)";
+          });
+          animating=false;
+          maybeAutoplay();
+        });
+      });
+    },950);
   }
-  document.querySelector(".stories-next")?.addEventListener("click",()=>{
-  clearInterval(timer);
-  nextSlide();
-  startSlider();
-});
 
-document.querySelector(".stories-prev")?.addEventListener("click",()=>{
-  clearInterval(timer);
-  if(animating)return;
-  current=(current-1+topStories.length)%topStories.length;
-  resetCards();
-  startSlider();
-});
+  document.querySelector(".stories-next")?.addEventListener("click",nextSlide);
+
+  document.querySelector(".stories-prev")?.addEventListener("click",()=>{
+    if(animating)return;
+    current=(current-1+topStories.length)%topStories.length;
+    resetCards();
+  });
 
   function renderMarquee(){
     marquee.replaceChildren();
@@ -687,26 +717,39 @@ document.querySelector(".stories-prev")?.addEventListener("click",()=>{
 
   orbit.addEventListener("touchstart",e=>{
     startX=e.changedTouches[0].clientX;
-    clearInterval(timer);
   },{passive:true});
 
   orbit.addEventListener("touchend",e=>{
-    if(orbit.querySelector(".is-playing"))return;
     const delta=e.changedTouches[0].clientX-startX;
     if(Math.abs(delta)>45&&!animating){
       current=(current+(delta<0?1:-1)+topStories.length)%topStories.length;
       resetCards();
     }
-    startSlider();
   },{passive:true});
 
-  orbit.addEventListener("mouseenter",()=>clearInterval(timer));
-  orbit.addEventListener("mouseleave",startSlider);
-  document.addEventListener("visibilitychange",startSlider);
+  new IntersectionObserver(entries=>{
+    inView=entries[0].isIntersecting;
+    const f=inlineFrame();
+    if(f)syncAudio(f);
+    else if(inView)maybeAutoplay();
+  },{threshold:0.5}).observe(orbit);
+
+  document.addEventListener("visibilitychange",()=>{
+    const f=inlineFrame();
+    if(f)syncAudio(f);
+    else maybeAutoplay();
+  });
+
+  ["pointerdown","keydown","touchstart"].forEach(evt=>{
+    document.addEventListener(evt,function once(){
+      userInteracted=true;
+      syncAudio(inlineFrame());
+      ["pointerdown","keydown","touchstart"].forEach(e=>document.removeEventListener(e,once,true));
+    },true);
+  });
 
   renderInitial();
   renderMarquee();
-  startSlider();
 })();
 
 // leadership
