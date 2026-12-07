@@ -2152,6 +2152,7 @@
   .btech-cs-hero .benefit-item small {
     font-size: 8px;
   }
+  .hero-programs{ display: none;}
 
   /* recruiters */
    .recruiter-inner {
@@ -2248,7 +2249,6 @@
 
   
 /* RECOGNITION SECOND SLIDE - MOBILE FIX */
-@media (max-width: 575px) {
 
   .recognition-slide:nth-child(2) {
     width: 100%;
@@ -2382,7 +2382,7 @@
     line-height: 1.4;
     overflow-wrap: anywhere;
   }
-}
+
 
 
   /* SINGLE ROW */
@@ -3088,6 +3088,12 @@
 
     .nims-footer-bottom small {
         font-size: 11px;
+    }
+
+    /* programs */
+    .programme-item{
+      min-height: auto;
+      padding: 8px 0;
     }
 }
 
