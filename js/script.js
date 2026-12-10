@@ -1875,87 +1875,23 @@ document.addEventListener("DOMContentLoaded", function () {
 
 
 
-
-document.addEventListener("DOMContentLoaded", () => {
+(() => {
   const container = document.getElementById("founderCardsContainer");
-  if (!container || typeof founderData === "undefined") return;
-
-  container.innerHTML = founderData.map(founder => {
-    const people = founder.founders || [{ name: founder.name, portrait: founder.portrait }];
-    const first = people[0];
-
-    return `
-      <div class="col-12 col-md-6 col-lg-4">
-        <article class="founder-card">
-          <div class="founder-card-content">
-            <h3 class="founder-person-name">${first.name}</h3>
-            <p class="founder-course">${founder.course}</p>
-            <h4>${founder.highlightTitle}</h4>
-            <div class="founder-valuation">
-              <span>${founder.highlight}</span>
-              <small>${founder.highlightUnit}</small>
-            </div>
-            <div class="founder-comapny-box">
-              <h4 class="founder-company">${founder.company}</h4>
-              <p class="founder-description">${founder.description}</p>
-            </div>
-            <div class="founder-logo">
-              <img src="${founder.logo}" alt="${founder.logoAlt}" loading="lazy">
-            </div>
-          </div>
-          <img class="founder-portrait" src="${first.portrait}" alt="${first.name}" loading="lazy">
-        </article>
-      </div>`;
-  }).join("");
-
-  // Founder name and photo rotation
-  container.querySelectorAll(".founder-card").forEach((card, i) => {
-    const people = founderData[i].founders;
-    if (!people || people.length < 2) return;
-
-    const image = card.querySelector(".founder-portrait");
-    const name = card.querySelector(".founder-person-name");
-    let index = 0;
-
-    people.forEach(person => {
-      const preload = new Image();
-      preload.src = person.portrait;
-    });
-
-    setInterval(() => {
-      if (document.hidden) return;
-
-      index = (index + 1) % people.length;
-      const person = people[index];
-
-      image.classList.add("founder-fade-out");
-      name.classList.add("founder-fade-out");
-
-      setTimeout(() => {
-        image.src = person.portrait;
-        image.alt = person.name;
-        name.textContent = person.name;
-        image.classList.remove("founder-fade-out");
-        name.classList.remove("founder-fade-out");
-      }, 450);
-    }, 4000);
-  });
-
-  // Card carousel
   const slider = document.querySelector(".founder-slider");
   const prev = document.getElementById("founderPrev");
   const next = document.getElementById("founderNext");
 
-  if (!slider || !prev || !next) return;
+  if (!container || !slider || !prev || !next) return;
 
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   let position = 0;
-  let timer;
+  let timer = null;
 
   const isMobile = () => window.innerWidth <= 575;
-  const visible = () => window.innerWidth <= 575 ? 1 : window.innerWidth <= 991 ? 2 : 3;
+  const visible = () => (window.innerWidth <= 575 ? 1 : window.innerWidth <= 991 ? 2 : 3);
   const maxPosition = () => Math.max(0, container.children.length - visible());
 
-  function update() {
+  const update = () => {
     if (isMobile()) {
       container.style.transform = "none";
       return;
@@ -1967,51 +1903,40 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!card) return;
 
     const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
-    const cardWidth = card.getBoundingClientRect().width;
+    const width = card.getBoundingClientRect().width;
 
-    container.style.transform = `translateX(-${position * (cardWidth + gap)}px)`;
-  }
+    container.style.transform = `translateX(-${position * (width + gap)}px)`;
+  };
 
-  function move(direction) {
-  if (isMobile()) {
-    const card = container.children[0];
-    if (!card) return;
+  const move = direction => {
+    if (isMobile()) {
+      const card = container.children[0];
+      if (!card) return;
 
-    const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
-    const cardWidth = card.getBoundingClientRect().width + gap;
+      const gap = parseFloat(getComputedStyle(container).columnGap) || 0;
+      const step = card.getBoundingClientRect().width + gap;
+      const max = container.scrollWidth - container.clientWidth;
 
-    const max = container.scrollWidth - container.clientWidth;
+      let target = container.scrollLeft + direction * step;
+      if (target > max) target = 0;
+      if (target < 0) target = max;
 
-    let current = container.scrollLeft + (direction * cardWidth);
-
-    if (current > max) current = 0;
-    if (current < 0) current = max;
-
-    container.scrollTo({
-      left: current,
-      behavior: "smooth"
-    });
-
-    return;
-  }
-
-  const max = maxPosition();
-  position = max ? (position + direction + max + 1) % (max + 1) : 0;
-  update();
-}
-
-  function start() {
-    clearInterval(timer);
-
-    if (!isMobile() && !document.hidden &&
-        !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      timer = setInterval(() => move(1), 4000);
+      container.scrollTo({ left: target, behavior: "smooth" });
+      return;
     }
-  }
 
-  function stop() {
-    clearInterval(timer);
-  }
+    const max = maxPosition();
+    position = max ? (position + direction + max + 1) % (max + 1) : 0;
+    update();
+  };
+
+  const stop = () => clearInterval(timer);
+
+  const start = () => {
+    stop();
+    if (isMobile() || document.hidden || reduced.matches) return;
+    timer = setInterval(() => move(1), 4000);
+  };
 
   next.addEventListener("click", () => {
     move(1);
@@ -2032,9 +1957,17 @@ document.addEventListener("DOMContentLoaded", () => {
     start();
   });
 
+  const duos = container.querySelectorAll(".founder-duo");
+
+  if (duos.length && !reduced.matches) {
+    setInterval(() => {
+      if (document.hidden) return;
+      duos.forEach(card => card.classList.toggle("is-b"));
+    }, 4000);
+  }
+
   update();
   start();
-});
-
+})();
 
 
