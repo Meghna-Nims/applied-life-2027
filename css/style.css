@@ -122,16 +122,18 @@ display:block;width:max-content;max-width:100%;background:linear-gradient(90deg,
   height: 45px;
 }
 
+
 .admission-expert {
   display: flex;
   flex: 0 0 auto;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
+  gap: 10px;
   min-width: 190px;
   min-height: 56px;
   margin-left: auto;
-  padding: 8px 22px;
+  padding: 12px 22px;
   border-radius: 14px;
   background: #e90008;
   color: #fff;
@@ -139,14 +141,14 @@ display:block;width:max-content;max-width:100%;background:linear-gradient(90deg,
   text-decoration: none;
 }
 
-.admission-expert span {
-  font-size: 12px;
-  font-weight: 500;
+.admission-expert i {
+  font-size: 22px;
 }
 
 .admission-expert strong {
-  font-size: 16px;
+  font-size: 22px;
   font-weight: 800;
+  white-space: nowrap;
 }
 
 .admission-expert:hover {
@@ -158,6 +160,7 @@ display:block;width:max-content;max-width:100%;background:linear-gradient(90deg,
   outline: 3px solid #175dcc;
   outline-offset: 3px;
 }
+
 
 
 /* hero section start */
@@ -3633,7 +3636,6 @@ body.leader-modal-open{overflow:hidden}
 }
 
 
-
 @media (max-width: 991px) {
     .success-card {
         flex: 0 0 calc((100% - 15px) / 2);
@@ -3665,6 +3667,7 @@ body.leader-modal-open{overflow:hidden}
     font-size: 21px;
   }
 
+  /* sticky bottom */
   /* sticky bottom */
   .sticky-admission-inner {
     min-height: 85px;
@@ -4014,120 +4017,86 @@ body.leader-modal-open{overflow:hidden}
     grid-template-columns: minmax(0, 1fr) !important;
   }
 
+  
   /* sticky bottom */
-  .sticky-admission-inner {
-    min-height: auto;
-    padding: 12px 15px;
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 10px;
-  }
-
-  .sticky-admission-inner h2 {
-    grid-column: 1 / -1;
-    font-size: 23px;
-    letter-spacing: -0.5px;
-    text-align: center;
-  }
-
-  .sticky-apply-btn {
-    min-width: 0;
-    padding: 12px 18px;
-    gap: 12px;
-    font-size: 15px;
-  }
-
-  .sticky-call {
-    justify-content: center;
-    gap: 7px;
-  }
-
-  .sticky-call-icon {
-    font-size: 23px;
-  }
-
-  .sticky-call-text small {
-    font-size: 10px;
-  }
-
-  .sticky-call-text strong {
-    font-size: 14px;
-  }
-
-
-
-
-
   .sticky-admission-bar {
-    width: 100%;
-    background: #fff;
-    border: none;
-    box-shadow: none;
-  }
+  width: 100%;
+  background: #fff;
+  border: none;
+  box-shadow: none;
+}
 
-  .sticky-admission-inner {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 58px;
-    padding: 8px 12px;
-    gap: 0;
-    background: #fff;
-  }
+.sticky-admission-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 12px;
+  gap: 0;
+  background: #c90016;
+}
 
-  .sticky-admission-inner h2 {
-    display: none;
-  }
+.sticky-admission-inner h2,
+.sticky-call-text small {
+  display: none;
+}
 
-  .sticky-apply-btn,
-  .sticky-call {
-    flex: 1;
-    width: 50%;
-    min-width: 0;
-    min-height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 8px 5px;
-    background: transparent;
-    border: none;
-    border-radius: 0;
-    color: #c90016;
-    font-size: 13px;
-    font-weight: 700;
-    box-shadow: none;
-    text-decoration: none;
-  }
+.sticky-apply-btn,
+.sticky-call {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 50%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 5px;
+  background: #c90016;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  text-decoration: none;
+}
 
-  .sticky-call {
-    border-left: 1px solid #c90016;
-  }
+.sticky-call {
+  border-left: 1px solid #fff;
+}
 
-  .sticky-apply-btn span {
-    font-size: 18px;
-  }
+.sticky-apply-btn span {
+  font-size: 18px;
+}
 
-  .sticky-call-icon {
-    font-size: 17px;
-  }
+.sticky-call-icon {
+  flex: 0 0 20px;
+  width: 20px;
+  height: 20px;
+  border: none;
+  background: none;
+  color: #fff;
+  font-size: 17px;
+}
 
-  .sticky-call-text small {
-    display: none;
-  }
+.sticky-call-icon i {
+  color: #fff;
+}
 
-  .sticky-call-text strong {
-    font-size: 12px;
-    color: #c90016;
-  }
+.sticky-call-text strong {
+  color: #fff;
+  font-size: 16px;
+}
 
-  .sticky-apply-btn:hover,
-  .sticky-call:hover {
-    background: transparent;
-    color: #c90016;
-    transform: none;
-  }
+.sticky-apply-btn:hover,
+.sticky-call:hover {
+  background: transparent;
+  color: #fff;
+  transform: none;
+}
+
 
 
   .faculty-modal-navigation {
